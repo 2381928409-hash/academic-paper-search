@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 主题文章搜索</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   CSS Variables — Scholarly Archive Palette
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --ink-900: #1a1a2e;
+  --ink-800: #16213e;
+  --ink-700: #0f3460;
+  --ink-600: #1a4a7a;
+  --ink-500: #2d6da4;
+  --ink-400: #4a90c4;
+
+  --paper-50: #fefdf7;
+  --paper-100: #faf8f0;
+  --paper-200: #f3efe0;
+  --paper-300: #e8e0c8;
+  --paper-400: #d5cba8;
+
+  --gold-500: #c8963e;
+  --gold-400: #daa84e;
+  --gold-300: #e8c06e;
+  --gold-100: #faf0d7;
+
+  --crimson-600: #a83a3a;
+  --crimson-500: #c44b4b;
+  --crimson-400: #d46969;
+  --crimson-100: #fce8e8;
+
+  --teal-600: #1a6b5a;
+  --teal-500: #228b73;
+  --teal-400: #3aa88a;
+  --teal-100: #d4f5ea;
+
+  --slate-600: #4a5568;
+  --slate-500: #64748b;
+  --slate-400: #8b9cb5;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+
+  --font-display: 'Noto Serif SC', 'Times New Roman', 'Songti SC', serif;
+  --font-body: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-card: 0 1px 3px rgba(26, 26, 46, 0.06), 0 4px 16px rgba(26, 26, 46, 0.04);
+  --shadow-card-hover: 0 2px 6px rgba(26, 26, 46, 0.08), 0 8px 28px rgba(26, 26, 46, 0.07);
+  --shadow-search: 0 4px 24px rgba(15, 52, 96, 0.12), 0 2px 8px rgba(15, 52, 96, 0.06);
+  --shadow-button: 0 2px 8px rgba(15, 52, 96, 0.2);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Reset & Base
+   ═══════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--paper-100);
+  color: var(--ink-900);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(218, 168, 78, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(15, 52, 96, 0.04) 0%, transparent 50%);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Header — Editorial Masthead
+   ═══════════════════════════════════════════════════════════════════ */
+.header {
+  text-align: center;
+  padding: 56px 24px 40px;
+  position: relative;
+}
+
+.header::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold-400), var(--gold-500), var(--ink-500));
+  margin: 20px auto 0;
+  border-radius: 2px;
+}
+
+.header-icon {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 8px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.header h1 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  color: var(--ink-900);
+  letter-spacing: 0.02em;
+}
+
+.header .subtitle {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 1rem;
+  color: var(--slate-500);
+  margin-top: 6px;
+  letter-spacing: 0.04em;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Search Section
+   ═══════════════════════════════════════════════════════════════════ */
+.search-section {
+  max-width: 720px;
+  margin: 0 auto 48px;
+  padding: 0 24px;
+}
+
+.search-card {
+  background: var(--paper-50);
+  border: 1px solid var(--paper-300);
+  border-radius: var(--radius-lg);
+  padding: 28px 28px 24px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.3s ease;
+}
+
+.search-card:focus-within {
+  box-shadow: var(--shadow-search);
+  border-color: var(--ink-400);
+}
+
+/* Type Selector */
+.type-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  background: var(--paper-200);
+  border-radius: var(--radius-md);
+  padding: 4px;
+}
+
+.type-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background: transparent;
+  color: var(--slate-500);
+  position: relative;
+}
+
+.type-btn.active {
+  background: var(--paper-50);
+  color: var(--ink-900);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  font-weight: 700;
+}
+
+.type-btn:hover:not(.active) {
+  color: var(--ink-600);
+  background: rgba(255,255,255,0.4);
+}
+
+.type-btn .icon { margin-right: 6px; }
+
+/* Input Row */
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  padding: 14px 20px;
+  border: 2px solid var(--paper-300);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--ink-900);
+  background: var(--paper-50);
+  transition: all 0.25s ease;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--slate-400);
+  font-weight: 300;
+}
+
+.search-input:focus {
+  border-color: var(--ink-400);
+  box-shadow: 0 0 0 3px rgba(45, 109, 164, 0.1);
+}
+
+.search-btn {
+  padding: 14px 28px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--ink-700);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-button);
+  position: relative;
+  overflow: hidden;
+}
+
+.search-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+  transition: opacity 0.25s;
+}
+
+.search-btn:hover {
+  background: var(--ink-800);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(15, 52, 96, 0.3);
+}
+
+.search-btn:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-button);
+}
+
+.search-btn:disabled {
+  background: var(--slate-400);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.search-btn .spinner-inline {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.search-btn.loading .btn-text { display: none; }
+.search-btn.loading .spinner-inline { display: inline-block; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Stats Bar
+   ═══════════════════════════════════════════════════════════════════ */
+.stats-bar {
+  max-width: 1100px;
+  margin: 0 auto 24px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.4s ease;
+}
+
+.stats-bar.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stats-count {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.stats-label {
+  font-size: 0.85rem;
+  color: var(--slate-500);
+  font-weight: 400;
+}
+
+.stats-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-400);
+}
+
+.stats-sources {
+  font-size: 0.8rem;
+  color: var(--slate-500);
+  font-family: var(--font-mono);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Sort Controls
+   ═══════════════════════════════════════════════════════════════════ */
+.sort-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--paper-300);
+  animation: fadeUp 0.3s ease;
+}
+
+.sort-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--slate-500);
+  white-space: nowrap;
+}
+
+.sort-group {
+  display: flex;
+  gap: 4px;
+  background: var(--paper-200);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+
+.sort-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: transparent;
+  color: var(--slate-500);
+  white-space: nowrap;
+}
+
+.sort-btn.active {
+  background: var(--paper-50);
+  color: var(--ink-900);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+
+.sort-btn:hover:not(.active) {
+  background: rgba(255,255,255,0.5);
+  color: var(--ink-700);
+}
+
+.sort-arrow {
+  font-size: 0.7rem;
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.sort-btn.asc .sort-arrow {
+  transform: rotate(180deg);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Results Grid
+   ═══════════════════════════════════════════════════════════════════ */
+.results-container {
+  max-width: 1150px;
+  margin: 0 auto 60px;
+  padding: 0 24px;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Article Card
+   ═══════════════════════════════════════════════════════════════════ */
+.article-card {
+  background: var(--paper-50);
+  border: 1px solid var(--paper-300);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  animation: cardIn 0.5s ease both;
+  opacity: 0;
+}
+
+.article-card:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+  border-color: var(--paper-400);
+}
+
+.article-card.visible {
+  opacity: 1;
+}
+
+/* Staggered card entrance */
+.article-card:nth-child(1) { animation-delay: 0.05s; }
+.article-card:nth-child(2) { animation-delay: 0.10s; }
+.article-card:nth-child(3) { animation-delay: 0.15s; }
+.article-card:nth-child(4) { animation-delay: 0.20s; }
+.article-card:nth-child(5) { animation-delay: 0.25s; }
+.article-card:nth-child(6) { animation-delay: 0.30s; }
+.article-card:nth-child(7) { animation-delay: 0.35s; }
+.article-card:nth-child(8) { animation-delay: 0.40s; }
+.article-card:nth-child(9) { animation-delay: 0.45s; }
+.article-card:nth-child(10) { animation-delay: 0.50s; }
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Card Header — Badges */
+.card-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-family: var(--font-body);
+}
+
+.badge-type-paper {
+  background: var(--ink-800);
+  color: #fff;
+}
+
+.badge-type-news {
+  background: var(--crimson-600);
+  color: #fff;
+}
+
+.badge-source {
+  background: var(--paper-200);
+  color: var(--slate-600);
+  font-weight: 500;
+}
+
+.badge-source.SS { background: #e8f0fe; color: #1a56db; }
+.badge-source.arXiv { background: #fef3c7; color: #92400e; }
+.badge-source.CrossRef { background: #e0f2fe; color: #0369a1; }
+.badge-source.GNews { background: #fce7f3; color: #9d174d; }
+
+.badge-citations {
+  background: var(--gold-100);
+  color: var(--gold-500);
+  font-weight: 600;
+}
+
+/* Title */
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: default;
+}
+
+.card-title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.card-title a:hover {
+  color: var(--ink-500);
+}
+
+/* Authors */
+.card-authors {
+  font-size: 0.85rem;
+  color: var(--slate-600);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+}
+
+/* Meta row */
+.card-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--slate-500);
+}
+
+.card-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Abstract */
+.card-abstract {
+  font-size: 0.85rem;
+  color: var(--slate-600);
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.card-abstract.expanded {
+  -webkit-line-clamp: unset;
+  display: block;
+}
+
+.abstract-toggle {
+  font-size: 0.78rem;
+  color: var(--ink-500);
+  cursor: pointer;
+  font-weight: 500;
+  display: inline-block;
+  margin-top: 2px;
+  transition: color 0.2s;
+  user-select: none;
+}
+
+.abstract-toggle:hover {
+  color: var(--ink-700);
+  text-decoration: underline;
+}
+
+/* Action Buttons */
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.btn-pdf {
+  background: var(--ink-600);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(15, 52, 96, 0.15);
+}
+
+.btn-pdf:hover {
+  background: var(--ink-800);
+  box-shadow: 0 2px 8px rgba(15, 52, 96, 0.25);
+  transform: translateY(-1px);
+}
+
+.btn-pdf:disabled {
+  background: var(--slate-400);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-text {
+  background: var(--paper-200);
+  color: var(--ink-800);
+}
+
+.btn-text:hover {
+  background: var(--paper-300);
+  color: var(--ink-900);
+}
+
+.btn-link {
+  background: transparent;
+  color: var(--ink-500);
+  padding: 8px 12px;
+  font-weight: 500;
+}
+
+.btn-link:hover {
+  background: var(--paper-200);
+  color: var(--ink-700);
+}
+
+.btn .btn-spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.btn.downloading .btn-icon { display: none; }
+.btn.downloading .btn-spinner { display: inline-block; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Loading Skeleton
+   ═══════════════════════════════════════════════════════════════════ */
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+.skeleton-card {
+  background: var(--paper-50);
+  border: 1px solid var(--paper-300);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.skeleton-line {
+  height: 14px;
+  background: var(--paper-300);
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.skeleton-line.short { width: 60%; }
+.skeleton-line.medium { width: 80%; }
+.skeleton-line.long { width: 95%; }
+.skeleton-line.title { height: 20px; width: 90%; margin-bottom: 16px; }
+.skeleton-badge {
+  display: inline-block;
+  width: 50px;
+  height: 22px;
+  background: var(--paper-300);
+  border-radius: 20px;
+  margin-bottom: 16px;
+  margin-right: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Empty & Error States
+   ═══════════════════════════════════════════════════════════════════ */
+.state-container {
+  text-align: center;
+  padding: 60px 24px;
+  display: none;
+}
+
+.state-container.visible {
+  display: block;
+  animation: fadeUp 0.5s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.state-icon {
+  font-size: 4rem;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.state-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  margin-bottom: 8px;
+}
+
+.state-desc {
+  color: var(--slate-500);
+  font-size: 0.9rem;
+  max-width: 400px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.state-error {
+  color: var(--crimson-500);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Toast
+   ═══════════════════════════════════════════════════════════════════ */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #fff;
+  animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  max-width: 360px;
+}
+
+.toast.success { background: var(--teal-600); }
+.toast.error { background: var(--crimson-600); }
+.toast.info { background: var(--ink-600); }
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Footer
+   ═══════════════════════════════════════════════════════════════════ */
+.footer {
+  text-align: center;
+  padding: 32px 24px;
+  border-top: 1px solid var(--paper-300);
+  color: var(--slate-500);
+  font-size: 0.8rem;
+}
+
+.footer-sources {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.footer-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--slate-500);
+}
+
+.footer-source .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.footer-source .dot.ss { background: var(--ink-500); }
+.footer-source .dot.arxiv { background: var(--gold-500); }
+.footer-source .dot.crossref { background: var(--teal-500); }
+.footer-source .dot.gnews { background: var(--crimson-500); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Responsive
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .header { padding: 36px 16px 28px; }
+  .header h1 { font-size: 1.5rem; }
+  .search-section { padding: 0 16px; }
+  .search-card { padding: 20px 16px; }
+  .input-row { flex-direction: column; }
+  .search-btn { width: 100%; justify-content: center; padding: 14px; }
+  .results-grid { grid-template-columns: 1fr; }
+  .card-actions { flex-direction: column; }
+  .btn { width: 100%; justify-content: center; }
+  .type-selector { flex-direction: row; }
+}
+
+@media (max-width: 480px) {
+  .card-badges { gap: 4px; }
+  .badge { font-size: 0.68rem; padding: 2px 8px; }
+  .card-title { font-size: 0.95rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     Header
+     ═══════════════════════════════════════════════════════════════════ -->
+<header class="header">
+  <span class="header-icon">📚</span>
+  <h1>主题文章搜索</h1>
+  <p class="subtitle">ACADEMIC &amp; NEWS ARCHIVE · 论文与新闻一站式检索</p>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     Search Section
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="search-section">
+  <div class="search-card">
+    <div class="type-selector">
+      <button class="type-btn active" data-type="paper" onclick="setType('paper')">
+        <span class="icon">📄</span> 学术论文
+      </button>
+      <button class="type-btn" data-type="news" onclick="setType('news')">
+        <span class="icon">📰</span> 新闻文章
+      </button>
+    </div>
+    <div class="input-row">
+      <input
+        type="text"
+        class="search-input"
+        id="searchInput"
+        placeholder="输入搜索主题，例如：机器学习、气候变化、量子计算..."
+        onkeydown="if(event.key==='Enter')doSearch()"
+        autocomplete="off"
+      >
+      <button class="search-btn" id="searchBtn" onclick="doSearch()">
+        <span class="spinner-inline"></span>
+        <span class="btn-text">🔍 搜索</span>
+      </button>
+    </div>
+
+    <!-- 排序控件 -->
+    <div class="sort-row" id="sortRow" style="display:none;">
+      <span class="sort-label">排序：</span>
+      <div class="sort-group">
+        <button class="sort-btn active" data-sort="relevance" data-order="desc" onclick="setSort('relevance','desc',this)">
+          🎯 相关性
+        </button>
+        <button class="sort-btn" data-sort="citations" data-order="desc" onclick="setSort('citations','desc',this)">
+          📊 被引数 <span class="sort-arrow">↓</span>
+        </button>
+        <button class="sort-btn" data-sort="year" data-order="desc" onclick="setSort('year','desc',this)">
+          📅 年份 <span class="sort-arrow">↓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     Stats Bar
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="stats-bar" id="statsBar">
+  <span class="stats-count" id="statsCount"></span>
+  <span class="stats-label" id="statsLabel"></span>
+  <span class="stats-dot"></span>
+  <span class="stats-sources" id="statsSources"></span>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     Results
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="results-container">
+  <!-- Loading Skeleton -->
+  <div class="skeleton-grid" id="skeletonGrid" style="display:none;">
+    <div class="skeleton-card"><div class="skeleton-badge"></div><div class="skeleton-badge"></div><div class="skeleton-line title"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line long"></div><div class="skeleton-line short"></div></div>
+    <div class="skeleton-card"><div class="skeleton-badge"></div><div class="skeleton-badge"></div><div class="skeleton-line title"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line long"></div><div class="skeleton-line short"></div></div>
+    <div class="skeleton-card"><div class="skeleton-badge"></div><div class="skeleton-badge"></div><div class="skeleton-line title"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line long"></div><div class="skeleton-line short"></div></div>
+    <div class="skeleton-card"><div class="skeleton-badge"></div><div class="skeleton-badge"></div><div class="skeleton-line title"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line long"></div><div class="skeleton-line short"></div></div>
+    <div class="skeleton-card"><div class="skeleton-badge"></div><div class="skeleton-badge"></div><div class="skeleton-line title"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line long"></div><div class="skeleton-line short"></div></div>
+    <div class="skeleton-card"><div class="skeleton-badge"></div><div class="skeleton-badge"></div><div class="skeleton-line title"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line long"></div><div class="skeleton-line short"></div></div>
+  </div>
+
+  <!-- Results Grid -->
+  <div class="results-grid" id="resultsGrid"></div>
+
+  <!-- Empty State -->
+  <div class="state-container" id="emptyState">
+    <span class="state-icon">🔍</span>
+    <h3 class="state-title">输入主题开始搜索</h3>
+    <p class="state-desc">支持中英文关键词，系统将从多个学术数据库和新闻源中检索相关文章</p>
+  </div>
+
+  <!-- No Results State -->
+  <div class="state-container" id="noResultsState" style="display:none;">
+    <span class="state-icon">📭</span>
+    <h3 class="state-title">未找到相关文章</h3>
+    <p class="state-desc">请尝试使用不同的关键词或更宽泛的主题词进行搜索</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="state-container" id="errorState" style="display:none;">
+    <span class="state-icon">⚠️</span>
+    <h3 class="state-title state-error" id="errorTitle">搜索出错</h3>
+    <p class="state-desc state-error" id="errorDesc">请稍后重试</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     Toast Container
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     Footer
+     ═══════════════════════════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="footer-sources">
+    <span class="footer-source"><span class="dot ss"></span> Semantic Scholar</span>
+    <span class="footer-source"><span class="dot arxiv"></span> arXiv</span>
+    <span class="footer-source"><span class="dot crossref"></span> CrossRef</span>
+    <span class="footer-source"><span class="dot gnews"></span> GNews</span>
+  </div>
+  <p>数据来源为公开学术 API · 仅供学习与研究使用</p>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     JavaScript — Application Logic
+     ═══════════════════════════════════════════════════════════════════ -->
+<script>
+// ── State ──────────────────────────────────────────────────────────────
+const state = {
+  currentType: 'paper',
+  results: [],
+  isSearching: false,
+  sortBy: 'relevance',
+  sortOrder: 'desc',
+  hasSearched: false,
+};
+
+// ── DOM refs ───────────────────────────────────────────────────────────
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+const searchInput = $('#searchInput');
+const searchBtn = $('#searchBtn');
+const resultsGrid = $('#resultsGrid');
+const skeletonGrid = $('#skeletonGrid');
+const statsBar = $('#statsBar');
+const statsCount = $('#statsCount');
+const statsLabel = $('#statsLabel');
+const statsSources = $('#statsSources');
+const emptyState = $('#emptyState');
+const noResultsState = $('#noResultsState');
+const errorState = $('#errorState');
+const errorTitle = $('#errorTitle');
+const errorDesc = $('#errorDesc');
+const toastContainer = $('#toastContainer');
+const sortRow = $('#sortRow');
+
+// ── Type Selector ──────────────────────────────────────────────────────
+function setType(type) {
+  state.currentType = type;
+  $$('.type-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.type === type);
+  });
+}
+
+// ── Sort ───────────────────────────────────────────────────────────────
+function setSort(sortBy, sortOrder, btn) {
+  // 如果点击的是已激活的按钮，切换升降序
+  const activeBtn = document.querySelector('.sort-btn.active');
+  if (activeBtn && activeBtn.dataset.sort === sortBy) {
+    // 切换排序方向
+    state.sortOrder = (state.sortOrder === 'desc') ? 'asc' : 'desc';
+    sortOrder = state.sortOrder;
+  } else {
+    // 切换到新的排序方式，默认降序
+    state.sortBy = sortBy;
+    state.sortOrder = 'desc';
+    sortOrder = 'desc';
+  }
+
+  // 更新所有按钮状态
+  $$('.sort-btn').forEach(b => {
+    b.classList.remove('active', 'asc', 'desc');
+    if (b.dataset.sort === state.sortBy) {
+      b.classList.add('active', state.sortOrder);
+    }
+  });
+
+  // 更新箭头方向
+  $$('.sort-arrow').forEach(arrow => {
+    arrow.textContent = state.sortOrder === 'asc' ? '↑' : '↓';
+  });
+
+  // 重新搜索（只在有关键词时）
+  if (state.results.length > 0) {
+    doSearch();
+  }
+}
+
+// ── Search ─────────────────────────────────────────────────────────────
+async function doSearch() {
+  const topic = searchInput.value.trim();
+  if (!topic) {
+    searchInput.focus();
+    showToast('请输入搜索主题', 'info');
+    return;
+  }
+
+  if (state.isSearching) return;
+  state.isSearching = true;
+
+  // Show loading
+  hideAllStates();
+  skeletonGrid.style.display = 'grid';
+  searchBtn.classList.add('loading');
+  searchBtn.disabled = true;
+  statsBar.classList.remove('visible');
+
+  try {
+    const resp = await fetch('/api/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+          topic,
+          type: state.currentType,
+          limit: 10,
+          sort_by: state.sortBy,
+          sort_order: state.sortOrder,
+        }),
+    });
+
+    const data = await resp.json();
+
+    if (!data.ok) {
+      showError('搜索失败', data.error || '未知错误');
+      return;
+    }
+
+    state.results = data.results || [];
+
+    if (data.warning) {
+      showToast(data.warning, 'info');
+    }
+
+    if (state.results.length === 0) {
+      showNoResults();
+    } else {
+      renderResults(state.results, state.currentType);
+      showStats(state.results, state.currentType);
+      // 首次搜索后显示排序栏
+      if (!state.hasSearched) {
+        state.hasSearched = true;
+        sortRow.style.display = 'flex';
+      }
+    }
+  } catch (err) {
+    console.error('Search error:', err);
+    showError('网络错误', '无法连接到服务器，请确认后端已启动');
+  } finally {
+    state.isSearching = false;
+    skeletonGrid.style.display = 'none';
+    searchBtn.classList.remove('loading');
+    searchBtn.disabled = false;
+  }
+}
+
+// ── Render ─────────────────────────────────────────────────────────────
+function renderResults(articles, type) {
+  resultsGrid.innerHTML = '';
+  emptyState.style.display = 'none';
+  noResultsState.style.display = 'none';
+  errorState.style.display = 'none';
+
+  articles.forEach((article, idx) => {
+    const card = createArticleCard(article, idx);
+    resultsGrid.appendChild(card);
+    // Trigger animation after a tiny delay
+    requestAnimationFrame(() => {
+      card.classList.add('visible');
+    });
+  });
+}
+
+function createArticleCard(article, index) {
+  const card = document.createElement('div');
+  card.className = 'article-card';
+
+  const sourceKey = article.source === 'Semantic Scholar' ? 'SS'
+    : article.source === 'arXiv' ? 'arXiv'
+    : article.source === 'CrossRef' ? 'CrossRef'
+    : article.source === 'GNews' ? 'GNews'
+    : '';
+
+  // Badges
+  const typeLabel = article.type === 'news' ? '新闻' : '论文';
+  const typeClass = article.type === 'news' ? 'badge-type-news' : 'badge-type-paper';
+
+  let badgesHTML = `
+    <span class="badge ${typeClass}">${article.type === 'news' ? '📰' : '📄'} ${typeLabel}</span>
+    <span class="badge badge-source ${sourceKey}">${article.source}</span>
+  `;
+  if (article.citations > 0) {
+    badgesHTML += `<span class="badge badge-citations">📊 引用 ${article.citations}</span>`;
+  }
+  if (article.doi) {
+    badgesHTML += `<span class="badge badge-source" style="font-family:var(--font-mono);font-size:0.65rem;">DOI</span>`;
+  }
+
+  // Title
+  const titleHTML = article.url
+    ? `<a href="${escapeHTML(article.url)}" target="_blank" rel="noopener">${escapeHTML(article.title)}</a>`
+    : escapeHTML(article.title);
+
+  // Authors
+  const authorsText = (article.authors || ['未知作者']).join(', ');
+  const authorsHTML = `<span title="${escapeHTML(authorsText)}">${escapeHTML(authorsText)}</span>`;
+
+  // Meta
+  let metaHTML = '';
+  if (article.year) {
+    metaHTML += `<span>📅 ${article.year}</span>`;
+  }
+  if (article.venue) {
+    metaHTML += `<span>📖 ${escapeHTML(article.venue)}</span>`;
+  }
+
+  // Abstract
+  const abstractText = article.abstract || '暂无摘要';
+  const abstractTruncated = abstractText.length > 200;
+  const abstractHTML = `
+    <p class="card-abstract" onclick="toggleAbstract(this)" title="点击展开/收起摘要">
+      ${escapeHTML(abstractText)}
+    </p>
+    ${abstractTruncated ? '<span class="abstract-toggle" onclick="toggleAbstractSibling(event, this)">展开全文 ▼</span>' : ''}
+  `;
+
+  // Action buttons
+  let actionsHTML = '';
+
+  // PDF button
+  if (article.pdf_url) {
+    actionsHTML += `
+      <button class="btn btn-pdf" onclick="downloadPDF('${escapeAttr(article.pdf_url)}', '${escapeAttr(article.title)}', this)">
+        <span class="btn-icon">📥</span>
+        <span class="btn-spinner"></span>
+        下载 PDF
+      </button>
+    `;
+  } else if (article.url && article.type === 'paper') {
+    actionsHTML += `
+      <button class="btn btn-pdf" onclick="openDirect('${escapeAttr(article.url)}')">
+        <span class="btn-icon">🔗</span>
+        打开原文
+      </button>
+    `;
+  } else if (article.url) {
+    actionsHTML += `
+      <button class="btn btn-pdf" onclick="openDirect('${escapeAttr(article.url)}')">
+        <span class="btn-icon">🔗</span>
+        阅读全文
+      </button>
+    `;
+  }
+
+  // Text download button
+  actionsHTML += `
+    <button class="btn btn-text" onclick="downloadText(${index}, this)">
+      <span class="btn-icon">📝</span>
+      <span class="btn-spinner"></span>
+      下载摘要
+    </button>
+  `;
+
+  // Source link
+  if (article.url) {
+    actionsHTML += `
+      <a href="${escapeHTML(article.url)}" target="_blank" rel="noopener" class="btn btn-link">
+        ↗ 源链接
+      </a>
+    `;
+  }
+
+  card.innerHTML = `
+    <div class="card-badges">${badgesHTML}</div>
+    <h3 class="card-title">${titleHTML}</h3>
+    <div class="card-authors">${authorsHTML}</div>
+    <div class="card-meta">${metaHTML}</div>
+    ${abstractHTML}
+    <div class="card-actions">${actionsHTML}</div>
+  `;
+
+  // Store article data for later use
+  card._articleData = article;
+  card._articleIndex = index;
+
+  return card;
+}
+
+// ── Abstract Toggle ────────────────────────────────────────────────────
+function toggleAbstract(el) {
+  el.classList.toggle('expanded');
+  const toggle = el.nextElementSibling;
+  if (toggle && toggle.classList.contains('abstract-toggle')) {
+    toggle.textContent = el.classList.contains('expanded') ? '收起 ▲' : '展开全文 ▼';
+  }
+}
+
+function toggleAbstractSibling(event, toggleEl) {
+  event.stopPropagation();
+  const abstractEl = toggleEl.previousElementSibling;
+  if (abstractEl && abstractEl.classList.contains('card-abstract')) {
+    abstractEl.classList.toggle('expanded');
+    toggleEl.textContent = abstractEl.classList.contains('expanded') ? '收起 ▲' : '展开全文 ▼';
+  }
+}
+
+// ── Download Handlers ──────────────────────────────────────────────────
+async function downloadPDF(pdfUrl, title, btn) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.classList.add('downloading');
+
+  try {
+    // Try direct download via backend
+    const resp = await fetch('/api/download/pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ article: { pdf_url: pdfUrl, title: title } }),
+    });
+
+    if (resp.ok) {
+      const blob = await resp.blob();
+      triggerDownload(blob, `${title}.pdf`);
+      showToast('PDF 下载成功', 'success');
+    } else {
+      // Fallback: open direct link
+      const err = await resp.json();
+      showToast(err.error || 'PDF 下载失败，尝试直接打开', 'error');
+      window.open(pdfUrl, '_blank');
+    }
+  } catch (err) {
+    console.error('Download error:', err);
+    // Fallback
+    window.open(pdfUrl, '_blank');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('downloading');
+  }
+}
+
+async function downloadText(index, btn) {
+  if (btn.disabled) return;
+  const article = state.results[index];
+  if (!article) {
+    showToast('文章数据丢失，请重新搜索', 'error');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.classList.add('downloading');
+
+  try {
+    const resp = await fetch('/api/download/text', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ article }),
+    });
+
+    if (resp.ok) {
+      const blob = await resp.blob();
+      const safeTitle = (article.title || 'article').replace(/[\\/*?:"<>|]/g, '').slice(0, 80);
+      triggerDownload(blob, `${safeTitle}.txt`);
+      showToast('摘要下载成功', 'success');
+    } else {
+      const err = await resp.json();
+      showToast(err.error || '下载失败', 'error');
+    }
+  } catch (err) {
+    console.error('Download error:', err);
+    showToast('下载失败，请重试', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('downloading');
+  }
+}
+
+function openDirect(url) {
+  window.open(url, '_blank');
+  showToast('正在打开原文链接...', 'info');
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────
+function showStats(articles, type) {
+  const sortLabels = {
+    relevance: '按相关性',
+    citations: '按被引数',
+    year: '按年份',
+  };
+  const arrow = state.sortOrder === 'asc' ? '↑' : '↓';
+  const sortLabel = sortLabels[state.sortBy] || '按相关性';
+
+  const label = type === 'news' ? '篇新闻文章' : '篇学术论文';
+  statsCount.textContent = `${articles.length} `;
+  statsLabel.textContent = `${label} · ${sortLabel}${arrow}`;
+
+  // Collect sources
+  const sources = new Set(articles.map(a => a.source));
+  statsSources.textContent = Array.from(sources).join(' · ');
+
+  requestAnimationFrame(() => {
+    statsBar.classList.add('visible');
+  });
+}
+
+// ── State Helpers ──────────────────────────────────────────────────────
+function hideAllStates() {
+  emptyState.style.display = 'none';
+  noResultsState.style.display = 'none';
+  errorState.style.display = 'none';
+  resultsGrid.innerHTML = '';
+}
+
+function showNoResults() {
+  emptyState.style.display = 'none';
+  errorState.style.display = 'none';
+  noResultsState.style.display = 'block';
+  noResultsState.classList.add('visible');
+  resultsGrid.innerHTML = '';
+  statsBar.classList.remove('visible');
+}
+
+function showError(title, desc) {
+  emptyState.style.display = 'none';
+  noResultsState.style.display = 'none';
+  resultsGrid.innerHTML = '';
+  errorState.style.display = 'block';
+  errorState.classList.add('visible');
+  errorTitle.textContent = title;
+  errorDesc.textContent = desc;
+  statsBar.classList.remove('visible');
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  toastContainer.appendChild(toast);
+
+  setTimeout(() => {
+    if (toast.parentNode) {
+      toast.remove();
+    }
+  }, 3200);
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────
+function escapeHTML(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function escapeAttr(str) {
+  return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\\/g, '\\\\');
+}
+
+// ── Init ───────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Focus search input on load
+  setTimeout(() => searchInput.focus(), 500);
+
+  // Check news availability
+  fetch('/api/config')
+    .then(r => r.json())
+    .then(cfg => {
+      if (!cfg.news_enabled) {
+        const newsBtn = document.querySelector('[data-type="news"]');
+        if (newsBtn) {
+          newsBtn.title = '新闻搜索需要配置 API Key';
+        }
+      }
+    })
+    .catch(() => {});
+});
+</script>
+
+</body>
+</html>

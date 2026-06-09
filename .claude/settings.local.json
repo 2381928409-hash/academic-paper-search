@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install *)",
+      "Bash(python app.py)",
+      "Bash(curl -s http://127.0.0.1:5000/)",
+      "Bash(curl -s -X POST http://127.0.0.1:5000/api/search -H \"Content-Type: application/json\" -d '{\"topic\":\"machine learning\",\"type\":\"paper\",\"limit\":3}')",
+      "Bash(python -m json.tool)",
+      "Bash(python -c ' *)"
+    ]
+  }
+}
